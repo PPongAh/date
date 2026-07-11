@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>데이트 예약</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fff0f2;
+        }
+        .container {
+            text-align: center;
+            background: #fffdf6;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 400px;
+            min-height: 300px;
+            position: relative;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .btn-container {
+            position: relative;
+            height: 100px;
+            margin-top: 30px;
+        }
+        #btn-yes {
+            position: absolute;
+            left: 20%;
+            top: 20px;
+        }
+        #btn-no {
+            position: absolute;
+            left: 60%;
+            top: 20px;
+            background-color: #dc3545;
+            transition: left 0.2s ease-out, top 0.2s ease-out;
+        }
+        .food-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .food-item {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .food-item.selected {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        input[type="date"], input[type="time"] {
+            padding: 12px;
+            margin: 10px 0;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <form id="dateForm" action="https://formspree.io/f/여기에_발급받은_ID_입력" method="POST">
+            
+            <div id="page1" class="page active">
+                <h2>저와 데이트를 가주시겠습니까?</h2>
+                <div class="btn-container">
+                    <button type="button" class="btn" id="btn-yes" onclick="nextPage(2)">YES</button>
+                    <button type="button" class="btn" id="btn-no">NO</button>
+                </div>
+            </div>
+
+            <div id="page2" class="page">
+                <h2>날짜와 시간을 골라주세요</h2>
+                <input type="date" name="date" required>
+                <input type="time" name="time" required>
+                <button type="button" class="btn" onclick="nextPage(3)" style="margin-top: 20px;">다음</button>
+            </div>
+
+            <div id="page3" class="page">
+                <h2>드시고 싶은 메뉴를 골라주세요</h2>
+                <input type="hidden" name="food" id="selectedFood" value="" required>
+                <div class="food-grid">
+                    <div class="food-item" onclick="selectFood('햄버거', this)">🍔 햄버거</div>
+                    <div class="food-item" onclick="selectFood('일식', this)">🍣 일식</div>
+                    <div class="food-item" onclick="selectFood('한식', this)">🍚 한식</div>
+                    <div class="food-item" onclick="selectFood('중식', this)">🍜 중식</div>
+                    <div class="food-item" onclick="selectFood('양식', this)">🍝 양식</div>
+                    <div class="food-item" onclick="selectFood('카페', this)">☕ 카페</div>
+                </div>
+                <button type="button" class="btn" onclick="validateFoodAndNext(4)" style="margin-top: 20px;">다음</button>
+            </div>
+
+            <div id="page4" class="page">
+                <h2>데이트를 약속해줘서 고마워요❤️</h2>
+                <button type="submit" class="btn" style="margin-top: 20px;">전송하기</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const btnNo = document.getElementById('btn-no');
+        const container = document.querySelector('.btn-container');
+
+        btnNo.addEventListener('mouseover', function() {
+            const maxX = 250;
+            const maxY = 60;
+            
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+        });
+
+        function nextPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(function(page) {
+                page.classList.remove('active');
+            });
+            document.getElementById('page' + pageNumber).classList.add('active');
+        }
+
+        function selectFood(foodName, element) {
+            document.getElementById('selectedFood').value = foodName;
+            document.querySelectorAll('.food-item').forEach(function(item) {
+                item.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        function validateFoodAndNext(pageNumber) {
+            const food = document.getElementById('selectedFood').value;
+            if (food === '') {
+                alert('메뉴를 하나 선택해주세요.');
+                return;
+            }
+            nextPage(pageNumber);
+        }
+    </script>
+</body>
+</html>
