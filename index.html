@@ -61,6 +61,7 @@
             top: 20px;
             background-color: #dc3545;
             transition: left 0.2s ease-out, top 0.2s ease-out;
+            touch-action: none;
         }
         .food-grid {
             display: grid;
@@ -139,15 +140,22 @@
         const btnNo = document.getElementById('btn-no');
         const container = document.querySelector('.btn-container');
 
-        btnNo.addEventListener('mouseover', function() {
+        function moveButton() {
             const maxX = 250;
             const maxY = 60;
             
-            const randomX = Math.floor(Math.random() * maxX);
-            const randomY = Math.floor(Math.random() * maxY);
+            const randomX = Math.floor(Math.random() / (1 / maxX));
+            const randomY = Math.floor(Math.random() / (1 / maxY));
             
             btnNo.style.left = randomX + 'px';
             btnNo.style.top = randomY + 'px';
+        }
+
+        btnNo.addEventListener('mouseover', moveButton);
+        
+        btnNo.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            moveButton();
         });
 
         function nextPage(pageNumber) {
